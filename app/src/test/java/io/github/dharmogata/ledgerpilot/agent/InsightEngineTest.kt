@@ -135,6 +135,8 @@ class InsightEngineTest {
         assertEquals("쿠팡", InsightEngine.displayMerchant("쿠팡 (88213)"))
         assertEquals("Kakao T", InsightEngine.displayMerchant("Kakao T*55120"))
         assertEquals("STARBUCKS GANGNAM", InsightEngine.displayMerchant("STARBUCKS GANGNAM #1021"))
-        assertEquals("PG", InsightEngine.displayMerchant("PG*NICEPAY 0042"))
+        assertEquals("NICEPAY", InsightEngine.displayMerchant("PG*NICEPAY 0042"))
+        assertEquals("Netflix", InsightEngine.displayMerchant("PAYPAL *Netflix"))
+        assertEquals("Baemin", InsightEngine.displayMerchant("Baemin*주문")) // not a gateway: keep the shop
     }
 }

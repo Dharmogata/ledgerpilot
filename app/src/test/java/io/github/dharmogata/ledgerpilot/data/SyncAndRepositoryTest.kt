@@ -28,7 +28,7 @@ import kotlin.random.Random
 class SyncAndRepositoryTest {
     private val net = FakeNetwork()
     private val db = AppDatabase.inMemory(ApplicationProvider.getApplicationContext())
-    private val ledger = LedgerRepository(db, net.api, Categorizer(null), net.clock, Dispatchers.Unconfined)
+    private val ledger = LedgerRepository(db, net.api, { Categorizer(null) }, net.clock, Dispatchers.Unconfined)
     private val renewals = RenewalRepository(db, net.clock, Dispatchers.Unconfined)
     private val sync = RenewalSync(db, net.api)
 
@@ -101,7 +101,7 @@ class SyncAndRepositoryTest {
     fun `a flaky network ends in exactly one charge however many retries it takes`() = runBlocking {
         val flaky = FakeNetwork(random = Random(3)).apply { mode = NetworkMode.FLAKY }
         val fdb = AppDatabase.inMemory(ApplicationProvider.getApplicationContext())
-        val fledger = LedgerRepository(fdb, flaky.api, Categorizer(null), flaky.clock, Dispatchers.Unconfined)
+        val fledger = LedgerRepository(fdb, flaky.api, { Categorizer(null) }, flaky.clock, Dispatchers.Unconfined)
         while (fledger.refresh().isFailure) Unit
         RenewalRepository(fdb, flaky.clock, Dispatchers.Unconfined).queue(fledger.policies.first().first { it.id == "P-CAR" })
         var rounds = 0

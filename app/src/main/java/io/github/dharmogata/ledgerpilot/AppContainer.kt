@@ -59,10 +59,10 @@ class AppContainer(
             .create(LedgerApi::class.java)
     }
 
-    // The model is loaded lazily on first use, which is always on the IO dispatcher (refresh).
+    // Loaded on first use, which is inside LedgerRepository.refresh on the IO dispatcher.
     val categorizer: Categorizer by lazy { Categorizer(model()) }
 
-    val ledger by lazy { LedgerRepository(db, api, categorizer, clock, io) }
+    val ledger by lazy { LedgerRepository(db, api, { categorizer }, clock, io) }
     val renewals by lazy { RenewalRepository(db, clock, io) }
     val claims by lazy { ClaimRepository(db, api, clock, io) }
     val insights by lazy { InsightRepository(db, clock, io) }

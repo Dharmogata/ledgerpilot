@@ -50,7 +50,7 @@ import io.github.dharmogata.ledgerpilot.domain.ClaimKind
 import io.github.dharmogata.ledgerpilot.domain.Policy
 import io.github.dharmogata.ledgerpilot.domain.formatWon
 import io.github.dharmogata.ledgerpilot.ui.components.FullScreenLoading
-import java.text.NumberFormat
+import io.github.dharmogata.ledgerpilot.ui.components.ThousandsTransformation
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -170,8 +170,9 @@ private fun StepDetails(d: ClaimDraft, errors: Map<String, String>, vm: ClaimAct
         modifier = Modifier.fillMaxWidth().testTag("claim-description"),
     )
     OutlinedTextField(
-        value = d.amountWon?.let { NumberFormat.getIntegerInstance(Locale.US).format(it) } ?: "",
+        value = d.amountWon?.toString() ?: "",
         onValueChange = vm::setAmount,
+        visualTransformation = ThousandsTransformation,
         label = { Text("Amount you're claiming (₩)") },
         supportingText = { Text(errors["amount"] ?: "An estimate is fine; the adjuster confirms it.") },
         isError = errors["amount"] != null,

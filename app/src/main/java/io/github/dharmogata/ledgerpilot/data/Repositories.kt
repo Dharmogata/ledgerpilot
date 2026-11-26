@@ -52,7 +52,8 @@ fun PolicyDto.toEntity() = PolicyEntity(
 class LedgerRepository(
     private val db: AppDatabase,
     private val api: LedgerApi,
-    private val categorizer: Categorizer,
+    /** A provider: the first call loads the TFLite model, so it must happen on [io], never on the main thread. */
+    private val categorizer: () -> Categorizer,
     private val clock: Clock,
     private val io: CoroutineDispatcher,
 ) {
@@ -80,9 +81,10 @@ class LedgerRepository(
                     db.policies().upsert(policies.map { it.toEntity() })
                     val known = db.transactions().ids().toHashSet()
                     val overrides = db.transactions().overrides().associate { it.merchantKey to it.category }
+                    val cat = categorizer()
                     val fresh = txns.filter { it.id !in known }.map { dto ->
                         val key = Categorizer.merchantKey(dto.merchant)
-                        val c = categorizer.categorize(dto.merchant, dto.amountWon, overrides[key])
+                        val c = cat.categorize(dto.merchant, dto.amountWon, overrides[key])
                         TransactionEntity(dto.id, Instant.parse(dto.postedAt), dto.merchant, key, dto.amountWon, c.category, c.source, c.confidence)
                     }
                     db.transactions().insertNew(fresh)

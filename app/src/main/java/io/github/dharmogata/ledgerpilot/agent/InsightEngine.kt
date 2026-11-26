@@ -192,8 +192,20 @@ object InsightEngine {
         )
     }
 
-    /** "쿠팡 (88213)" -> "쿠팡": the merchant as a person would say it. */
+    private val GATEWAYS = setOf("paypal", "pg", "kcp", "naverpay", "kakaopay", "toss")
+
+    /**
+     * The merchant as a person would say it: "쿠팡 (88213)" -> "쿠팡", "Kakao T*55120" -> "Kakao T".
+     * A payment gateway prefix is dropped in favour of the shop behind it: "PAYPAL *Netflix" -> "Netflix".
+     */
     fun displayMerchant(raw: String): String {
+        val trailingNoise = Regex("""[\s#(]*[\d\s()#-]*$""")
+        val star = raw.indexOf('*')
+        if (star > 0) {
+            val left = raw.substring(0, star).trim()
+            val right = raw.substring(star + 1).replace(trailingNoise, "").trim()
+            if (left.lowercase() in GATEWAYS && right.any { it.isLetter() }) return right
+        }
         val cleaned = raw.replace(Regex("""[*#(].*$"""), "").replace(Regex("""\s\d+$"""), "").trim()
         return cleaned.ifEmpty { raw.trim() }
     }
