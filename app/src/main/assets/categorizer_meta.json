@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "features": 514,
+ "labels": [
+  "GROCERIES",
+  "DINING",
+  "TRANSPORT",
+  "SHOPPING",
+  "UTILITIES",
+  "INSURANCE",
+  "HEALTH",
+  "TRAVEL",
+  "ENTERTAINMENT",
+  "INCOME",
+  "TRANSFER"
+ ],
+ "threshold": 0.37,
+ "temperature": 2.3
+}
