@@ -137,6 +137,15 @@ class WorkScheduler(private val context: Context) {
         WorkManager.getInstance(context).enqueueUniqueWork("renewal-sync", ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 
+    /** Runs the reminder check once now, so the user can see what a reminder looks like. */
+    fun remindNow() {
+        WorkManager.getInstance(context).enqueue(OneTimeWorkRequestBuilder<RenewalReminderWorker>().build())
+    }
+
+    fun cancelReminders() {
+        WorkManager.getInstance(context).cancelUniqueWork("renewal-reminders")
+    }
+
     fun scheduleReminders() {
         val req = PeriodicWorkRequestBuilder<RenewalReminderWorker>(1, TimeUnit.DAYS).build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork("renewal-reminders", ExistingPeriodicWorkPolicy.KEEP, req)
